@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Shop | BuyHive</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="nav-container">
+    <h1 class="logo">🛍️ BuyHive</h1>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html" class="active">Shop</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+
+    <select id="category-filter">
+      <option value="all">All Categories</option>
+      <option value="shoes">Shoes</option>
+      <option value="caps">Caps</option>
+      <option value="watches">Watches</option>
+      <option value="sunglasses">Sunglasses</option>
+    </select>
+
+    <input type="text" id="search-bar" placeholder="Search products..." />
+
+    <div id="cart-icon" onclick="window.location.href='cart.html'">
+      Cart 🛒 <span id="cart-count">0</span>
+      <span id="user-name"></span>
+<button id="logout-btn" style="display:none;">Logout</button>
+
+    </div>
+  </div>
+</header>
+
+
+
+<main>
+  <h2>Our Products</h2>
+  <div id="product-container" class="grid"></div>
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const cartCountElement = document.getElementById("cart-count");
+  const savedCart = JSON.parse(localStorage.getItem("cartData")) || [];
+  const count = savedCart.reduce((sum, item) => sum + item.quantity, 0);
+  if (cartCountElement) cartCountElement.textContent = count;
+});
+
+const user = JSON.parse(localStorage.getItem("user"));
+if (user) {
+  document.getElementById("user-name").textContent = "👤 " + user.name;
+  document.getElementById("logout-btn").style.display = "inline-block";
+}
+document.getElementById("logout-btn").addEventListener("click", () => {
+  localStorage.removeItem("user");
+  alert("Logged out successfully");
+  window.location.href = "login.html";
+});
+
+
+</script>
+
+
+<footer>
+  <p>© 2026 BuyHive | Created by Neeraj</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

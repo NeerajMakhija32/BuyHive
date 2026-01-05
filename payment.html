@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Payment | BuyHive</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="nav-container">
+    <h1 class="logo">🛍️ BuyHive</h1>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<section class="payment-gateway">
+  <div class="gateway-card">
+    <h3>Scan to Pay</h3>
+    <p id="pay-amount">Amount: ₹0</p>
+
+    <div class="gateway-methods">
+      <label><input type="radio" name="gateway" value="Paytm" checked> Paytm UPI</label>
+      <label><input type="radio" name="gateway" value="PhonePe"> PhonePe</label>
+      <label><input type="radio" name="gateway" value="Amazon Pay"> Amazon Pay</label>
+      <label><input type="radio" name="gateway" value="Card"> Card</label>
+    </div>
+
+    <div id="qr-area" class="qr-box">
+      <img class="qr-img" src="b165304a-b133-4f0d-a972-0404e5c543d7.jpg" alt="QR">
+      <div class="qr-desc">Scan this QR to complete your payment securely.</div>
+    </div>
+
+    <div id="card-form" class="card-form">
+      <input id="card-number" placeholder="Card Number">
+      <input id="card-name" placeholder="Name on Card">
+      <input id="card-exp" placeholder="MM/YY">
+      <input id="card-cvv" placeholder="CVV">
+    </div>
+
+    <button id="pay-now" class="pay-now">Pay Now</button>
+  </div>
+</section>
+
+<script>
+const params=new URLSearchParams(window.location.search);
+const amount=params.get("amount")||"0";
+const orderId=params.get("id")||"ORD"+Math.floor(100000+Math.random()*900000);
+document.getElementById("pay-amount").textContent="Amount: ₹"+amount;
+
+document.getElementById("pay-now").addEventListener("click",()=>{
+  alert("Payment successful ✅");
+  window.location.href=`thankyou.html?id=${orderId}&method=Online Payment`;
+});
+</script>
+</body>
+</html>

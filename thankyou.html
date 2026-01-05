@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Order Confirmed | BuyHive</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="nav-container">
+    <h1 class="logo">🛍️ BuyHive</h1>
+  </div>
+</header>
+
+<section class="thankyou-section">
+  <div class="thankyou-card">
+    <h2>🎉 Thank You for Your Order!</h2>
+    <p>Your order has been placed successfully.</p>
+    <p><strong>Order ID:</strong> <span id="order-id"></span></p>
+    <p><strong>Payment Method:</strong> <span id="payment-mode"></span></p>
+    <a href="index.html" class="back-home">Back to Home 🏠</a>
+  </div>
+</section>
+
+<script>
+const params=new URLSearchParams(window.location.search);
+document.getElementById("order-id").textContent=params.get("id")||"N/A";
+document.getElementById("payment-mode").textContent=params.get("method")||"N/A";
+</script>
+</body>
+</html>

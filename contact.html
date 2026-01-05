@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Contact | BuyHive</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="nav-container">
+    <h1 class="logo">🛍️ BuyHive</h1>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="contact.html" class="active">Contact</a>
+    </nav>
+   <div id="cart-icon" onclick="window.location.href='cart.html'">
+  Cart 🛒 <span id="cart-count">0</span>
+  <span id="user-name"></span>
+<button id="logout-btn" style="display:none;">Logout</button>
+
+</div>
+
+
+</header>
+
+<section class="contact-container">
+  <h2>Get in Touch</h2>
+  <p>Have questions? Fill the form below — we’ll reply within 24 hours.</p>
+
+  <form class="contact-form" id="contact-form">
+    <div class="form-group">
+      <label>Name</label>
+      <input type="text" required>
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" required>
+    </div>
+    <div class="form-group">
+      <label>Message</label>
+      <textarea rows="4" required></textarea>
+    </div>
+    <button type="submit">Send Message</button>
+  </form>
+</section>
+
+<footer>
+  <p>© 2026 BuyHive | Created by Neeraj</p>
+</footer>
+
+<script>
+
+// ===== SYNC CART COUNT ACROSS ALL PAGES =====
+document.addEventListener("DOMContentLoaded", () => {
+  const cartCountElement = document.getElementById("cart-count");
+  const savedCart = JSON.parse(localStorage.getItem("cartData")) || [];
+  const count = savedCart.reduce((sum, item) => sum + item.quantity, 0);
+  if (cartCountElement) cartCountElement.textContent = count;
+});
+
+
+document.getElementById("contact-form").addEventListener("submit", (e)=>{
+  e.preventDefault();
+  alert("Message sent successfully ✅");
+});
+
+
+const user = JSON.parse(localStorage.getItem("user"));
+if (user) {
+  document.getElementById("user-name").textContent = "👤 " + user.name;
+  document.getElementById("logout-btn").style.display = "inline-block";
+}
+document.getElementById("logout-btn").addEventListener("click", () => {
+  localStorage.removeItem("user");
+  alert("Logged out successfully");
+  window.location.href = "login.html";
+});
+
+
+
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Cart | BuyHive</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <div class="nav-container">
+    <h1 class="logo">🛍️ BuyHive</h1>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html" class="active">Shop</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div id="cart-icon" onclick="window.location.href='cart.html'">
+      Cart 🛒 <span id="cart-count">0</span>
+    </div>
+  </div>
+</header>
+
+<section class="cart-page">
+  <div class="cart-container">
+    <h2>Your Cart 🛒</h2>
+    <div id="cart-items"></div>
+
+    <h3 id="cart-total">Total: ₹0</h3>
+
+    <button id="clear-cart" class="add-btn" style="background:#dc2626">Clear Cart ❌</button>
+    <button id="checkout" class="add-btn" style="margin-left:10px;">Proceed to Checkout ➡️</button>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 BuyHive | Created by Neeraj</p>
+</footer>
+
+<script>
+// ===== CART DATA =====
+let cart = JSON.parse(localStorage.getItem("cartData")) || [];
+const itemsContainer = document.getElementById("cart-items");
+const totalElement = document.getElementById("cart-total");
+const cartCount = document.getElementById("cart-count");
+
+updateCartDisplay();
+
+// ===== UPDATE DISPLAY =====
+function updateCartDisplay() {
+  itemsContainer.innerHTML = "";
+  if (cart.length === 0) {
+    itemsContainer.innerHTML = "<p>Your cart is empty 🛒</p>";
+    totalElement.textContent = "Total: ₹0";
+    cartCount.textContent = 0;
+    return;
+  }
+
+  let total = 0;
+  cart.forEach((item, index) => {
+    total += item.price * item.quantity;
+    const div = document.createElement("div");
+    div.classList.add("cart-item");
+    div.innerHTML = `
+      <img src="${item.image}" alt="${item.name}" style="width:60px; height:60px; border-radius:8px; object-fit:cover;">
+      <p>${item.name}</p>
+      <div class="cart-controls">
+        <button onclick="decreaseQty(${index})">-</button>
+        <span>${item.quantity}</span>
+        <button onclick="increaseQty(${index})">+</button>
+      </div>
+      <p>₹${item.price * item.quantity}</p>
+      <button class="remove-btn" onclick="removeItem(${index})">Remove</button>
+    `;
+    itemsContainer.appendChild(div);
+  });
+
+  totalElement.textContent = `Total: ₹${total}`;
+  cartCount.textContent = cart.reduce((acc, i) => acc + i.quantity, 0);
+  localStorage.setItem("cartData", JSON.stringify(cart));
+}
+
+// ===== FUNCTIONS =====
+function increaseQty(index) {
+  cart[index].quantity++;
+  updateCartDisplay();
+}
+
+function decreaseQty(index) {
+  if (cart[index].quantity > 1) {
+    cart[index].quantity--;
+  } else {
+    cart.splice(index, 1);
+  }
+  updateCartDisplay();
+}
+
+function removeItem(index) {
+  cart.splice(index, 1);
+  updateCartDisplay();
+}
+
+// ===== CLEAR CART =====
+document.getElementById("clear-cart").addEventListener("click", () => {
+  if (confirm("Are you sure you want to clear your entire cart?")) {
+    cart = [];
+    localStorage.removeItem("cartData"); // ✅ now clears saved data also
+    updateCartDisplay();
+  }
+});
+
+// ===== CHECKOUT =====
+document.getElementById("checkout").addEventListener("click", () => {
+  if (cart.length === 0) {
+    alert("Your cart is empty!");
+  } else {
+    window.location.href = "checkout.html";
+  }
+});
+</script>
+</body>
+</html>

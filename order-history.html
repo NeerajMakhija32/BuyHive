@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My Orders | BuyHive</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="nav-container">
+    <h1 class="logo">🛍️ BuyHive</h1>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="contact.html">Contact</a>
+      <a href="order-history.html" class="active">My Orders</a>
+    </nav>
+  </div>
+</header>
+
+<main class="order-section">
+  <h2>Your Order History</h2>
+  <div id="orders-container">
+    <p>Loading your orders...</p>
+  </div>
+</main>
+
+<footer>
+  <p>© 2026 BuyHive | Created by Neeraj</p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const container = document.getElementById("orders-container");
+  const user = JSON.parse(localStorage.getItem("user"));
+
+  // Agar login nahi hai to message dikha
+  if (!user) {
+    container.innerHTML = `
+      <p>Please login to view your orders.</p>
+      <a href="login.html" class="shop-now-btn">Login Now</a>
+    `;
+    return;
+  }
+
+  try {
+    // Fetch user ke orders backend se
+    const res = await fetch(`http://localhost:5000/api/orders/${user.email}`);
+    const orders = await res.json();
+
+    if (!orders || orders.length === 0) {
+      container.innerHTML = "<p>No orders found yet 🛒</p>";
+      return;
+    }
+
+    // Show orders nicely
+    container.innerHTML = orders.map(order => `
+      <div class="order-card">
+        <h3>Order ID: ${order._id}</h3>
+        <p><strong>Date:</strong> ${new Date(order.date).toLocaleString()}</p>
+        <p><strong>Payment:</strong> ${order.paymentMethod}</p>
+        <p><strong>Total:</strong> ₹${order.total}</p>
+        <p><strong>Address:</strong> ${order.address.name}, ${order.address.city}</p>
+        <div class="order-items">
+          <strong>Items:</strong>
+          <ul>
+            ${order.items.map(i => `<li>${i.name} (x${i.quantity})</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    `).join('');
+  } catch (err) {
+    console.error("❌ Error fetching orders:", err);
+    container.innerHTML = "<p>Failed to load orders. Please try again later.</p>";
+  }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const container = document.getElementById("order-list");
+  const orders = JSON.parse(localStorage.getItem("orderHistory")) || [];
+
+  if (orders.length === 0) {
+    container.innerHTML = "<p>No orders found 🛍️</p>";
+    return;
+  }
+
+  orders.forEach(order => {
+    let itemsHTML = "";
+    order.items.forEach(i => {
+      itemsHTML += `<li>${i.name} (x${i.quantity}) — ₹${i.price * i.quantity}</li>`;
+    });
+
+    container.innerHTML += `
+      <div class="order-card">
+        <h3>Order #${order.id}</h3>
+        <p><strong>Date:</strong> ${order.date}</p>
+        <p><strong>Payment:</strong> ${order.payment}</p>
+        <ul>${itemsHTML}</ul>
+        <p><strong>Total:</strong> ₹${order.total}</p>
+        <hr>
+      </div>
+    `;
+  });
+});
+
+
+</script>
+
+<style>
+.order-card {
+  background: white;
+  padding: 20px;
+  margin: 15px auto;
+  max-width: 700px;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  text-align: left;
+}
+.order-card h3 {
+  color: #059669;
+  margin-bottom: 8px;
+}
+.order-card p {
+  margin-bottom: 5px;
+  color: #333;
+}
+.order-items ul {
+  margin: 8px 0 0 15px;
+  color: #444;
+}
+</style>
+</body>
+</html>

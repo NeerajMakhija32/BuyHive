@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Checkout | BuyHive</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="nav-container">
+    <h1 class="logo">🛍️ BuyHive</h1>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div id="cart-icon">Cart 🛒 <span id="cart-count">0</span></div>
+  </div>
+</header>
+
+<main class="order-section">
+  <h2>Complete Your Order</h2>
+  <div class="order-container">
+    <div class="address-box">
+      <h3>Delivery Address</h3>
+      <input id="name" type="text" placeholder="Full Name">
+      <input id="phone" type="text" placeholder="Phone Number">
+      <input id="address" type="text" placeholder="Street Address">
+      <input id="city" type="text" placeholder="City">
+      <input id="pincode" type="text" placeholder="Pincode">
+    </div>
+
+    <div class="payment-box">
+      <h3>Payment Method</h3>
+      <label><input type="radio" name="payment" value="COD" checked> Cash on Delivery</label><br>
+      <label><input type="radio" name="payment" value="Online"> Pay Online (UPI/Card)</label>
+    </div>
+
+    <div class="summary-box">
+      <h3>Order Summary</h3>
+      <div id="order-summary"></div>
+      <p id="order-total"></p>
+      <button id="confirm-order">Confirm Order ✅</button>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>© 2026 BuyHive | Created by Neeraj</p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  console.log("✅ Checkout script loaded");
+
+  // ==== Update cart count ====
+  const cartCount = document.getElementById("cart-count");
+  const savedCart = JSON.parse(localStorage.getItem("cartData")) || [];
+  const count = savedCart.reduce((sum, i) => sum + (i.quantity || 1), 0);
+  cartCount.textContent = count;
+
+  // ==== Get cart or buyNow item ====
+  const buyNowItem = JSON.parse(localStorage.getItem("buyNowItem"));
+  let cart = [];
+  if (buyNowItem) cart = [buyNowItem];
+  else cart = savedCart;
+
+  const summary = document.getElementById("order-summary");
+  let total = 0;
+  summary.innerHTML = "";
+
+  if (cart.length === 0) {
+    summary.innerHTML = "<p>Your cart is empty 🛒</p>";
+    return;
+  }
+
+  cart.forEach(p => {
+    const price = Number(p.price) || 0;
+    const qty = Number(p.quantity) || 1;
+    total += price * qty;
+
+    summary.innerHTML += `
+      <div class="order-item" style="display:flex;align-items:center;margin-bottom:10px;">
+        <img src="${p.image || 'https://via.placeholder.com/60'}"
+             alt="${p.name}"
+             style="width:60px;height:60px;border-radius:6px;margin-right:10px;">
+        <span>${p.name} (x${qty}) — ₹${price * qty}</span>
+      </div>
+    `;
+  });
+
+  document.getElementById("order-total").textContent = "Total: ₹" + total;
+
+  // ==== Confirm Order ====
+  document.getElementById("confirm-order").addEventListener("click", async () => {
+    const name = document.getElementById("name").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const address = document.getElementById("address").value.trim();
+    const city = document.getElementById("city").value.trim();
+    const pincode = document.getElementById("pincode").value.trim();
+    const payment = document.querySelector('input[name="payment"]:checked').value;
+
+    if (!name || !phone || !address || !city || !pincode) {
+      alert("⚠️ Please fill all fields before placing your order!");
+      return;
+    }
+
+    const user = JSON.parse(localStorage.getItem("user")) || { email: "guest@myshop.com" };
+    const order = {
+      userEmail: user.email,
+      items: cart.map(i => ({
+        name: i.name,
+        price: i.price,
+        quantity: i.quantity || 1,
+        image: i.image || ""
+      })),
+      total,
+      paymentMethod: payment,
+      address: {
+        name,
+        phone,
+        address,
+        city,
+        pincode
+      },
+      date: new Date().toLocaleString()
+    };
+
+    try {
+      // Local Save
+      const localOrders = JSON.parse(localStorage.getItem("orderHistory")) || [];
+      localOrders.push(order);
+      localStorage.setItem("orderHistory", JSON.stringify(localOrders));
+
+      // Send to MongoDB
+      const res = await fetch("http://localhost:5000/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(order)
+      });
+
+      if (res.ok) {
+        alert("✅ Order placed successfully!");
+        localStorage.removeItem("buyNowItem");
+        if (!buyNowItem) localStorage.removeItem("cartData");
+
+        if (payment === "Online") {
+          window.location.href = `payment.html?amount=${total}`;
+        } else {
+          window.location.href = `thankyou.html`;
+        }
+      } else {
+        alert("❌ Failed to save order. Check your Node server.");
+      }
+    } catch (err) {
+      console.error("Error saving order:", err);
+      alert("⚠️ Server not responding!");
+    }
+  });
+});
+</script>
+</body>
+</html>

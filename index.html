@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BuyHive | Home</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="images/logo.png">
+
+</head>
+<body>
+
+<header>
+  <div class="nav-container">
+   <h1 class="logo">🛍️ BuyHive</h1>
+
+
+
+    <nav class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+
+
+    <div class="header-right">
+      <div id="cart-icon" onclick="window.location.href='cart.html'">
+        Cart 🛒 <span id="cart-count">0</span>
+      </div>
+      <!-- Admin link (put this in header-right with other buttons) -->
+<a href="admin.html" id="admin-link" class="auth-link">Admin</a>
+
+
+
+      <a href="order-history.html" id="my-orders-link">My Orders</a>
+
+      <div class="auth-buttons">
+        <a href="login.html" class="auth-link">Login</a>
+        <a href="signup.html" class="auth-link">Signup</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-content">
+    <h2>Welcome to <span>BuyHive</span></h2>
+    <p>Find trendy, affordable products with quick delivery and secure payments.</p>
+    <a href="shop.html" class="shop-now-btn">Shop Now</a>
+  </div>
+  <div class="hero-image">
+    <img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=600&q=80" alt="Shopping">
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="categories">
+  <h3>Top Categories</h3>
+  <div class="category-grid">
+    <div class="category-card">Men's Wear</div>
+    <div class="category-card">Women's Wear</div>
+    <div class="category-card">Accessories</div>
+    <div class="category-card">Footwear</div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 BuyHive | Created by Neeraj</p>
+</footer>
+
+<!-- ✅ Script Section -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // ===== CART COUNT =====
+  const cartCountElement = document.getElementById("cart-count");
+  const savedCart = JSON.parse(localStorage.getItem("cartData")) || [];
+  const count = savedCart.reduce((sum, item) => sum + item.quantity, 0);
+  if (cartCountElement) cartCountElement.textContent = count;
+
+  // ===== USER LOGIN STATUS =====
+  const user = JSON.parse(localStorage.getItem("user"));
+  const loginBtn = document.getElementById("login-btn");
+  const signupBtn = document.getElementById("signup-btn");
+  const userName = document.getElementById("user-name");
+  const logoutBtn = document.getElementById("logout-btn");
+
+  if (user) {
+    userName.textContent = "👤 " + user.name;
+    logoutBtn.style.display = "inline-block";
+    loginBtn.style.display = "none";
+    signupBtn.style.display = "none";
+  } else {
+    logoutBtn.style.display = "none";
+    userName.textContent = "";
+    loginBtn.style.display = "inline-block";
+    signupBtn.style.display = "inline-block";
+  }
+
+  logoutBtn.addEventListener("click", () => {
+    localStorage.removeItem("user");
+    alert("Logged out successfully!");
+    window.location.href = "login.html";
+  });
+});
+</script>
+
+</body>
+</html>

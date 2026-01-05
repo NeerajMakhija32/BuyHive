@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | BuyHive</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <h1 class="logo">🛍️ BuyHive</h1>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="order-section">
+    <h2>Enter Delivery Details</h2>
+
+    <div class="order-container">
+      <div class="address-box">
+        <h3>Address Information</h3>
+        <input id="name" type="text" placeholder="Full Name" required>
+        <input id="phone" type="text" placeholder="Phone Number" required>
+        <input id="address" type="text" placeholder="Street Address" required>
+        <input id="city" type="text" placeholder="City" required>
+        <input id="pincode" type="text" placeholder="Pincode" required>
+      </div>
+
+      <div class="payment-box">
+        <h3>Payment Method</h3>
+        <label><input type="radio" name="payment" value="COD" checked> Cash on Delivery</label><br>
+        <label><input type="radio" name="payment" value="Online"> Pay Online (UPI / Card)</label>
+      </div>
+
+      <div class="summary-box">
+        <h3>Order Summary</h3>
+        <div id="order-summary"></div>
+        <p id="order-total"></p>
+        <button id="confirm-order">Confirm Order ✅</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 BuyHive | Created by Neeraj</p>
+  </footer>
+
+  <script>
+    // Dummy cart data (agar localStorage empty ho)
+    if (!localStorage.getItem("cartData")) {
+      localStorage.setItem("cartData", JSON.stringify([
+        { name: "White Sneakers", price: 1299, quantity: 1 },
+        { name: "Aviator Sunglasses", price: 599, quantity: 2 }
+      ]));
+    }
+
+    const cart = JSON.parse(localStorage.getItem("cartData"));
+    const summary = document.getElementById("order-summary");
+    const totalEl = document.getElementById("order-total");
+    let total = 0;
+
+    cart.forEach(item => {
+      total += item.price * item.quantity;
+      summary.innerHTML += `<p>${item.name} (x${item.quantity}) — ₹${item.price * item.quantity}</p>`;
+    });
+
+    totalEl.textContent = "Total: ₹" + total;
+
+    document.getElementById("confirm-order").addEventListener("click", () => {
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const city = document.getElementById("city").value.trim();
+      const pincode = document.getElementById("pincode").value.trim();
+      const payment = document.querySelector('input[name="payment"]:checked').value;
+
+      if (!name || !phone || !address || !city || !pincode) {
+        alert("Please fill all the fields 🏠");
+        return;
+      }
+
+      const orderId = "ORD" + Math.floor(100000 + Math.random() * 900000);
+      localStorage.removeItem("cartData");
+
+      // Redirect
+      window.location.href = `thankyou.html?id=${orderId}&method=${payment}`;
+    });
+  </script>
+</body>
+</html>
